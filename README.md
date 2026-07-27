@@ -1,3 +1,5 @@
+<img width="1920" height="1080" alt="SBAL-Wallpaper-1" src="https://github.com/user-attachments/assets/89e59083-e833-475e-9d32-aa558bca77e7" />
+
 # Table of Contents
 - [Description](#description)
 - [Overview](#overview)
