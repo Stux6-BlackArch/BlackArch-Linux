@@ -1,0 +1,29 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-requests-cache
+_pkgname=requests_cache
+pkgver=1.3.3
+pkgrel=1
+pkgdesc='Persistent cache for requests library.'
+arch=('any')
+url='https://pypi.org/project/requests-cache/#files'
+license=('BSD')
+depends=('python' 'python-requests')
+makedepends=('python-setuptools' 'python-build' 'python-wheel'
+             'python-installer' 'python-hatchling')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('b34b2c1d2a2938995871f6bd5f88d96ddc8780f87a7cbebddb9fedb875cc48d57a9d554f16d9b03f880a1c15dbd14440f281527dabfe950f18aca4956389d99e')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

@@ -1,0 +1,44 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=driftnet
+pkgver=v1.6.0.r0.g4c8a849
+pkgrel=2
+epoch=1
+groups=('blackarch' 'blackarch-scanner' 'blackarch-sniffer')
+pkgdesc='Listens to network traffic and picks out images from TCP streams it observes.'
+arch=('x86_64' 'aarch64')
+url='http://www.ex-parrot.com/~chris/driftnet/'
+license=('GPL-2.0-or-later')
+depends=('libjpeg-turbo' 'libpcap' 'gtk2' 'giflib' 'libwebsockets')
+makedepends=('git' 'imake')
+source=("git+https://github.com/deiv/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+build() {
+  cd $pkgname
+
+  autoreconf -fi
+
+  ./configure --prefix=/usr
+
+  make
+}
+
+package() {
+  cd $pkgname
+
+  make DESTDIR="$pkgdir" install
+}
+

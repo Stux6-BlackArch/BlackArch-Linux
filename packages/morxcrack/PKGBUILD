@@ -1,0 +1,19 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=morxcrack
+pkgver=1.2
+pkgrel=4
+groups=('blackarch' 'blackarch-cracker' 'blackarch-crypto')
+pkgdesc='A cracking tool written in Perl to perform a dictionary-based attack on various hashing algorithm and CMS salted-passwords.'
+arch=('any')
+url='http://www.morxploit.com/morxcrack/'
+license=('custom:unknown')
+depends=('perl' 'perl-digest-sha' 'perl-digest-perl-md5' 'perl-io-socket')
+source=("http://web.archive.org/web/20160908070901/http://www.morxploit.com/morxtools/morxcrack/MorXCrack.v$pkgver.pl")
+sha512sums=('14c996c3966bd34f07f0ab99bba4d1fd2f193fc0d23a4ca73ec2dc1c00ac1c57292a219aaf9bfcae7ea5c1869ebebdc003a8c2c184547fa000aeeab076d3b43b')
+
+package() {
+  install -Dm 755 "MorXCrack.v$pkgver.pl" "$pkgdir/usr/bin/$pkgname"
+}
+

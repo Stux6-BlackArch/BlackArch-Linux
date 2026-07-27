@@ -1,0 +1,44 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-pymisp
+_pkgname=pymisp
+pkgver=2.5.34.1
+_pyver=3.14
+pkgrel=1
+pkgdesc='Python API for MISP.'
+arch=('any')
+url='https://pypi.org/project/pymisp/#files'
+license=('BSD')
+depends=('python' 'python-six' 'python-dateutil' 'python-jsonschema'
+         'python-requests' 'python-deprecated')
+makedepends=('python-pip' 'python-build' 'python-wheel')
+optdepends=('python-virustotal-api: VirusTotal support')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('c455a160f3c961c6ae7a6125a65f062024c1fd6e2119ceaf9dcc02088436d3e66e0091a144c7d57d579a370698158339bd0bc5c00069c8c409c96d24dafb3222')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    $_pkgname
+
+  rm -rf "$pkgdir/usr/lib/python$_pyver/site-packages/"{README.md,CHANGELOG.txt}
+}
+

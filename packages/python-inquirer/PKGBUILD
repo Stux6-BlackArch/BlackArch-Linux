@@ -1,0 +1,42 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-inquirer
+_pkgname=inquirer
+pkgver=3.4.1
+_pyver=3.14
+pkgrel=2
+pkgdesc='Collection of common interactive command line user interfaces, based on Inquirer.js.'
+arch=('any')
+url='https://pypi.org/project/inquirer/#files'
+license=('MIT')
+depends=('python')
+makedepends=('python-pip' 'python-build' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('2628c803946b4f4ad14e4ad13f56d8557e4a43e2f0cb0880b69120f2d6893f0410e1a5774ee6f83f6f2753314c33b0740f2858806aefbb03e1e044a04e26606c')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    $_pkgname
+
+  rm -rf "$pkgdir/usr/lib/python$_pyver/site-packages/tests/"
+}
+

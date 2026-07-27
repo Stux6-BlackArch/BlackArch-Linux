@@ -1,0 +1,36 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+#
+# from AUR. adapted to our styles.
+
+
+pkgname=python-selenium
+_pkgname=selenium
+pkgver=4.46.0
+pkgrel=1
+pkgdesc='Official Python bindings for Selenium WebDriver.'
+arch=('x86_64' 'aarch64')
+url='https://pypi.python.org/pypi/selenium'
+license=('Apache-2.0')
+depends=('python' 'python-urllib3' 'python-websocket-client' 'python-trio'
+         'python-trio-websocket' 'python-typing_extensions' 'python-certifi')
+makedepends=('python-setuptools' 'python-build' 'python-wheel'
+             'python-installer' 'python-setuptools-rust')
+optdepends=('geckodriver: Firefox driver support')
+source=("https://pypi.io/packages/source/s/selenium/selenium-$pkgver.tar.gz")
+sha512sums=('52ed8d7abcb250348d8dac11c5b7a5192c06df62a86fdfec70184b3f8e2d11e6891671fcab5a5633e5fa74d4b3891064546a045e7750a2d077a836dfc30f105a')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  CFLAGS+=' -ffat-lto-objects'
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

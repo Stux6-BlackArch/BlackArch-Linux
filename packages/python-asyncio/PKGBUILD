@@ -1,0 +1,39 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-asyncio
+_pkgname=asyncio
+pkgver=4.0.0
+pkgrel=1
+pkgdesc='Deprecated backport of asyncio.'
+arch=('any')
+url='https://pypi.org/project/asyncio/#files'
+license=('Apache-2.0')
+depends=('python')
+makedepends=('python-build' 'python-pip' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('3aca97e7c8a878abd772d3243e03447f483ab2197ace467a150c4439a5f6388c06a42868d97760c91a503129dcef148503369734b00570fd9de3598d05237939')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    $_pkgname
+}
+

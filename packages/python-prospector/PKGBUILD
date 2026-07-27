@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-prospector
+_pkgname=prospector
+pkgver=1.18.0
+pkgrel=1
+pkgdesc='Python static analysis tool.'
+arch=('any')
+url='https://pypi.org/project/prospector/#files'
+license=('GPL-2.0-or-later')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel' 'python-poetry')
+options=(!emptydirs)
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('875f8c9f7e6c5384088f982738f56ba6e53c0c9e5e95b0541cee2748ee0deeb4d190aa5d071b0581fb681cfdcef55e66d526730bf2a57bef0c6f2a8a79db489a')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

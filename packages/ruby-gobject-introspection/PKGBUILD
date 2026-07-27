@@ -1,0 +1,30 @@
+# Maintainer: Anatol Pomozov <anatol.pomozov@gmail.com>
+
+_gemname=gobject-introspection
+pkgname="ruby-$_gemname"
+pkgver=4.3.6
+pkgrel=1
+pkgdesc='Ruby/GObjectIntrospection is a Ruby binding of GObjectIntrospection.'
+arch=('x86_64' 'aarch64')
+url='http://ruby-gnome2.sourceforge.jp/'
+license=('LGPL2.1')
+depends=('ruby' 'gobject-introspection-runtime' "ruby-glib2=$pkgver")
+makedepends=('gobject-introspection' 'ruby-native-package-installer')
+options=(!emptydirs)
+source=("https://rubygems.org/gems/$_pkgname-$pkgver.gem")
+noextract=("$_gemname-$pkgver.gem")
+sha512sums=('904cbf845f9f4b320bdb186f094dba742edd7353bdf56206785cbc0f54f5389972d4ed780b9c597de4b3f59abc2aa6d1d35fa7232c401a287ba049e7ad759c3e')
+
+package() {
+  local _gemdir="$(ruby -e'puts Gem.default_dir')"
+  local _platform="$(gem env platform | cut -d':' -f2)"
+  local _extension_api_version="$(ruby -e'puts Gem.extension_api_version')"
+
+  gem install --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir/$_gemdir" -n "$pkgdir/usr/bin" $_gemname-$pkgver.gem
+  rm -f "$pkgdir/$_gemdir/cache/$_gemname-$pkgver.gem" \
+    ${pkgdir}/${_gemdir}/gems/${_gemname}-${pkgver}/ext/gobject-introspection/*.o \
+    "${pkgdir}/${_gemdir}/extensions/${_platform}/${_extension_api_version}/${_gemname}-${pkgver}/gem_make.out" \
+    "${pkgdir}/${_gemdir}/gems/${_gemname}-${pkgver}/ext/gobject-introspection/Makefile"
+}
+

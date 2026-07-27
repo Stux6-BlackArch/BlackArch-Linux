@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-colored
+_pkgname=colored
+pkgver=2.3.2
+pkgrel=1
+pkgdesc='Simple library for color and formatting to terminal.'
+arch=('any')
+url='https://pypi.org/project/colored/#files'
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel' 'python-flit-core')
+license=('MIT')
+options=(!emptydirs)
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('b2f6053a5be75b0b4b8b41a24e51f2a8ac9d1511fd7f2deb5d316758631c7595242c65af6311648318136277787558456cbf7349c6ccb81d12952d69b58beb26')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

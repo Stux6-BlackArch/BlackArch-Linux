@@ -1,0 +1,42 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=drupwn
+pkgver=1.0.4.r2.g8186732
+pkgrel=1
+epoch=2
+pkgdesc='Drupal enumeration & exploitation tool.'
+groups=('blackarch' 'blackarch-webapp' 'blackarch-exploitation'
+        'blackarch-scanner')
+arch=('any')
+url='https://github.com/immunIT/drupwn'
+license=('GPL-3.0-or-later')
+depends=('python' 'python-requests' 'python-prompt_toolkit' 'python-pysocks'
+         'python-veryprettytable')
+makedepends=('git' 'python-setuptools')
+source=("git+https://github.com/immunIT/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+build() {
+  cd $pkgname
+
+  python setup.py build
+}
+
+package() {
+  cd $pkgname
+
+  python setup.py install --root="$pkgdir" --prefix=/usr -O1 --skip-build
+}
+

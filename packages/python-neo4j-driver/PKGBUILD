@@ -1,0 +1,34 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+#
+# This PKGBUILD was extracted from AUR.
+# Creator: tuftedocelot tuftedocelot@fastmail.fm<
+# Changes by: petruknisme
+
+_pkgname=neo4j-python-driver
+pkgname=python-neo4j-driver
+pkgver=4.4.13
+_pyver=3.14
+pkgrel=2
+pkgdesc='Neo4j Bolt driver for Python'
+arch=('any')
+url='https://github.com/neo4j/neo4j-python-driver'
+license=('Apache')
+depends=('python' 'python-pytz')
+makedepends=('python-setuptools')
+source=("https://github.com/neo4j/$_pkgname/archive/$pkgver.zip")
+sha512sums=('5ee9a0be9cff99ffa3f36c82b6290d10094d1806173cb97f5e929deb80ce0c4da70cfc4f57dd20a7f4570298431b4a261022b3283a1640551468469ff142603e')
+
+build(){
+  cd $_pkgname-$pkgver
+
+  python setup.py build
+}
+
+package() {
+  cd $_pkgname-$pkgver
+
+  python setup.py install --root="$pkgdir" --prefix=/usr -O1 --skip-build
+
+  rm -rf "$pkgdir/usr/lib/python$_pyver/site-packages/tests"
+}
+

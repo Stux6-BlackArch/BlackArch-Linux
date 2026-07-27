@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-url-normalize
+_pkgname=url_normalize
+pkgver=3.0.0
+pkgrel=1
+pkgdesc='URL normalization for Python.'
+arch=('any')
+url='https://pypi.org/project/url-normalize/#files'
+license=('custom:unknown')
+depends=('python' 'python-six' 'python-idna')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+options=(!emptydirs)
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('a6183d0399f9560c9b9b8a5caa1a7c62703d5f1022f12e22ae2794fb6fa6455063a0005d9a6d8c48d72e8d765b1084db67f3d911a0606d77097167c6066eeb58')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

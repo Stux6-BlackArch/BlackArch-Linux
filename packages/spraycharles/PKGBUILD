@@ -1,0 +1,56 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=spraycharles
+pkgver=v2.0.2.r3.g131f8c6
+_pyver=3.14
+pkgrel=1
+epoch=1
+pkgdesc='Low and slow password spraying tool, designed to spray on an interval over a long period of time.'
+groups=('blackarch' 'blackarch-cracker')
+arch=('any')
+url='https://github.com/Tw1sm/spraycharles'
+license=('BSD-3-Clause')
+depends=('python' 'impacket' 'python-numpy' 'python-requests' 'python-texttable'
+         'python-requests-ntlm' 'python-pymsteams' 'python-click-config-file'
+         'python-rich' 'python-discord-webhook' 'python-notifiers')
+makedepends=('git' 'python-pip' 'python-build')
+source=("git+https://github.com/Tw1sm/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+build() {
+  cd $pkgname
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd $pkgname
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    "$pkgname"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" *.md
+}
+

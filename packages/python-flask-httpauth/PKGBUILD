@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-flask-httpauth
+_pkgname=Flask-HTTPAuth
+pkgver=4.8.1
+pkgrel=1
+pkgdesc='Basic, Digest and Token HTTP authentication for Flask routes.'
+url='https://github.com/miguelgrinberg/Flask-HTTPAuth'
+arch=('any')
+license=('MIT')
+depends=('python' 'python-flask' 'python-setuptools')
+checkdepends=('python-pytest')
+source=("https://github.com/miguelgrinberg/$_pkgname/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha512sums=('570c4f65c77262dabead10633391c80568e957a6b507419fb427bff9fab95dc0f1f4825500a817c7500d1106279439a1d4784d24a230e23a574d965b59f42a03')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python setup.py build
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python setup.py install --root="$pkgdir" --prefix=/usr -O1 --skip-build
+
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+

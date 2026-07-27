@@ -1,0 +1,59 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=gtfo
+pkgver=17.873d862
+pkgrel=8
+pkgdesc='Search gtfobins and lolbas files from your terminal.'
+arch=('any')
+groups=('blackarch' 'blackarch-misc')
+url='https://github.com/mzfr/gtfo'
+license=('GPL-3.0-or-later')
+depends=('python' 'python-pyaml' 'python-requests' 'python-beautifulsoup4'
+         'python-lxml' 'python-requests-cache' 'python-tabulate'
+         'python-pyfiglet')
+makedepends=('git')
+source=("git+https://github.com/mzfr/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+prepare() {
+  cd $pkgname
+
+  sed -i 's|^RAW_URL = .*|RAW_URL = "https://raw.githubusercontent.com/GTFOBins/GTFOBins.github.io/refs/heads/master/_gtfobins/{}"|' gtfobins.py
+}
+
+package() {
+  cd $pkgname
+
+  install -dm 755 "$pkgdir/usr/bin"
+  install -dm 755 "$pkgdir/usr/share/$pkgname"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" Readme.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  cp -a --no-preserve=ownership Images/ "$pkgdir/usr/share/doc/$pkgname/"
+
+  rm -r *.md LICENSE *.txt Images/
+
+  cp -a --no-preserve=ownership * "$pkgdir/usr/share/$pkgname/"
+
+  cat >"$pkgdir/usr/bin/$pkgname" <<EOF
+#!/bin/sh
+cd /usr/share/$pkgname
+exec python $pkgname "\$@"
+EOF
+
+  chmod +x "$pkgdir/usr/bin/$pkgname"
+}
+

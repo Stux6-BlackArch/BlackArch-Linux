@@ -1,0 +1,34 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgbase=python-dfwinreg
+pkgname=('python2-dfwinreg' 'python-dfwinreg')
+_pkgname=dfwinreg
+pkgver=20260411
+pkgrel=1
+pkgdesc='Digital Forensics Windows Registry.'
+arch=('any')
+url='https://pypi.org/project/dfwinreg/#files'
+license=('Apache')
+makedepends=('python2-setuptools' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('936e75ecf9bcbc7c8c13fcd4ade03370755b0a34ae4d6dfca64e880f0a3c6587ce07a7b579f4e24d063ecc0a1a498a1ef4715a917bd729f2bc36c61627e8153a')
+
+package_python2-dfwinreg() {
+  depends=('python2')
+
+  cd "$_pkgname-$pkgver"
+
+  python2 setup.py install --root="$pkgdir" --prefix=/usr -O1
+
+  mv $pkgdir/usr/share/doc/dfwinreg{,2}
+}
+
+package_python-dfwinreg() {
+  depends=('python')
+
+  cd "$_pkgname-$pkgver"
+
+  python setup.py install --root="$pkgdir" --prefix=/usr -O1
+}
+

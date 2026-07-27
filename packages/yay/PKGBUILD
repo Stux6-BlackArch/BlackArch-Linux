@@ -1,0 +1,36 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=yay
+pkgver=13.0.1
+pkgrel=1
+pkgdesc='Yet another yogurt. Pacman wrapper and AUR helper written in go.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-misc')
+url='https://github.com/Jguer/yay'
+license=('GPL-3.0-or-later')
+depends=('pacman' 'git')
+makedepends=('go>=1.24')
+optdepends=('sudo' 'doas')
+source=("https://github.com/Jguer/$pkgname/archive/v$pkgver.tar.gz")
+sha512sums=('9c16b80b69d0793a9c14ce38bc6f3e67146ae00963e9bd664feba57ffcfbdba238bc6d375bf3d379aa9fa1228e28e4c5ce13cd3c733cb247eb19f3bbaa43d6c4')
+
+build() {
+  export GOPATH="$srcdir"/gopath
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_ENABLED=1
+
+  cd "$pkgname-$pkgver"
+
+  make VERSION=$pkgver DESTDIR="$pkgdir" PREFIX=/usr build
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  make VERSION="$pkgver" DESTDIR="$pkgdir" PREFIX=/usr install
+}
+

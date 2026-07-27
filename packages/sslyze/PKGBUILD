@@ -1,0 +1,43 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=sslyze
+pkgver=6.3.1
+_pyver=3.14
+pkgrel=1
+groups=('blackarch' 'blackarch-crypto' 'blackarch-scanner')
+pkgdesc='Python tool for analyzing the configuration of SSL servers and for identifying misconfigurations.'
+arch=('x86_64' 'aarch64')
+url='https://github.com/nabla-c0d3/sslyze'
+license=('AGPL-3.0-or-later')
+depends=('python' 'python-tls-parser' 'python-cryptography' 'python-nassl'
+         'python-typing_extensions' 'python-pydantic' 'python-pyopenssl')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+source=("https://github.com/nabla-c0d3/$pkgname/archive/$pkgver.zip")
+sha512sums=('66788adaaa1c283920f7ca54229b286d608c5dc859253573af7d025819f47bc29fe360e330b9a38cbd1e045bf89b9804023de2d31f036ed327be531b0d198906')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+
+  sed -i 's|pydantic>=1.7,<1.10|pydantic|g' setup.py
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm 644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  rm -rf "$pkgdir/usr/lib/python$_pyver/site-packages/tests"
+
+  sed -i "s/sslyze==$pkgver/sslyze/" "$pkgdir/usr/bin/$pkgname"
+}
+

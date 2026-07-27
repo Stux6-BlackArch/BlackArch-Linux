@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=hotspotter
+pkgver=0.5
+pkgrel=2
+pkgdesc='Passively monitor the network for probe request frames to identify the preferred networks of Windows XP clients, and compare it to a supplied list of common hotspot network names.'
+arch=('x86_64' 'aarch64')
+groups=('blackarch' 'blackarch-wireless')
+url='http://www.remote-exploit.org/?page_id=418'
+license=('GPL-2.0-or-later')
+depends=('libpcap')
+source=("https://github.com/Obsidian-Covenant/$pkgname/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('3d131299666118b4c7d20a7a7145a08fb265505e7fa1e11466f05bcf07734b98c2b5060decff83166d374aca49d278c196b05da3485a3bb5f25ba6c18e9d6f88')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  make
+}
+
+package(){
+  cd "$pkgname-$pkgver"
+
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+
+  install -Dm 644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm 644 HOTSPOTLIST "$pkgdir/usr/share/$pkgname/HOTSPOTLIST"
+}
+

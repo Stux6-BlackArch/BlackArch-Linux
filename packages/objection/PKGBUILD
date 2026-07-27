@@ -1,0 +1,35 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=objection
+pkgver=1.12.5
+_pyver=3.14
+pkgrel=1
+pkgdesc='Instrumented Mobile Pentest Framework.'
+groups=('blackarch' 'blackarch-mobile' 'blackarch-reversing' 'blackarch-binary')
+arch=('any')
+url='https://pypi.org/project/objection/#files'
+license=('custom:unknown')
+depends=('python' 'python-frida' 'python-frida-tools' 'python-prompt_toolkit'
+         'python-click' 'python-tabulate' 'python-requests' 'python-flask'
+         'python-delegator.py' 'python-pexpect' 'python-litecli' 'python-semver'
+         'python-sqlparse' 'python-packaging' 'python-pygments')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${pkgname::1}/$pkgname/$pkgname-$pkgver.tar.gz")
+sha512sums=('e590ed48d0564c83e9185c1a19456c2b4853400c9bd918197921a64ee62f9603f557185bf84320c0cd20d66dd47d98edaa9add721ce161e008113449187f7a2f')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  rm -rf "$pkgdir/usr/lib/python$_pyver/site-packages/tests"
+}
+

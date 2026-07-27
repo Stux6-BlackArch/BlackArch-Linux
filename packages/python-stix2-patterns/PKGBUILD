@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-stix2-patterns
+_pkgname=cti-pattern-validator
+pkgver=2.1.2
+pkgrel=1
+pkgdesc='Validate STIX 2 Patterns.'
+url='https://github.com/oasis-open/cti-pattern-validator'
+license=('BSD-3-Clause')
+arch=('any')
+depends=('python' 'python-antlr4' 'python-six' 'python-typing')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+options=(!emptydirs)
+source=("https://github.com/oasis-open/cti-pattern-validator/archive/v$pkgver.tar.gz")
+sha512sums=('dbf5af420cb703900b8b828bcdbc5e00fb8938423a1a57a003d6f02680a39e086e5b4292a9eff12088aa54c53ffefa28af11382aab5b4d5902775e79efd0977e')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

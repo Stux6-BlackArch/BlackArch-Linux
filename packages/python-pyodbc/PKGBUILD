@@ -1,0 +1,43 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-pyodbc
+_pkgname=pyodbc
+pkgver=5.3.0
+pkgrel=2
+pkgdesc='DB API Module for ODBC.'
+arch=('x86_64' 'aarch64')
+url='https://pypi.org/project/pyodbc/'
+license=('MIT')
+depends=('python' 'unixodbc')
+makedepends=('python-build' 'python-pip')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('304af68265af8db41b1247dd8d7a5d8df23a4530b472cc74f50d1a23914af17c445376017736a1271de728a8bada80aa163277c88030fd71c06b6fcb37730a03')
+
+prepare() {
+  echo "Version: $pkgver.0" > "$_pkgname-$pkgver/PKG-INFO"
+}
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --outdir="$startdir/dist"
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  pip install \
+    --verbose \
+    --disable-pip-version-check \
+    --no-warn-script-location \
+    --ignore-installed \
+    --no-compile \
+    --no-deps \
+    --root="$pkgdir" \
+    --prefix=/usr \
+    --no-index \
+    --find-links="file://$startdir/dist" \
+    $_pkgname
+}
+

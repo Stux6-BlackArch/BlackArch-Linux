@@ -1,0 +1,59 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=traxss
+pkgver=81.48dee2e
+pkgrel=10
+pkgdesc='Automated XSS Vulnerability Scanner.'
+groups=('blackarch' 'blackarch-scanner' 'blackarch-automation')
+arch=('any')
+url='https://github.com/M4cs/traxss'
+license=('MIT')
+depends=('python' 'python-requests' 'python-selenium' 'python-crayons')
+makedepends=('git')
+source=("$pkgname::git+https://github.com/M4cs/$pkgname.git"
+        "selenium4-migration.patch")
+sha512sums=('SKIP'
+            '9eb7e2628d0b0d54ed435a22ccbc0cdf2c9a42bab415956a81ccfebdc0d9bdcffa7e1e8e110b7be2e83bacf649a56651ae93d42b2a4624cd6daa1cccbc2ba6d1')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+prepare() {
+  cd $pkgname
+
+  patch -p1 < ../selenium4-migration.patch
+}
+
+package() {
+  cd $pkgname
+
+  install -dm 755 "$pkgdir/usr/bin"
+  install -dm 755 "$pkgdir/usr/share/$pkgname"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname/" CONTRIBUTING.md \
+    CONTRIBUTORS.md README.md
+  install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  rm CONTRIBUTING.md CONTRIBUTORS.md Dockerfile \
+    LICENSE README.md requirements.txt
+
+  cp -a --no-preserve=ownership * "$pkgdir/usr/share/$pkgname/"
+
+  cat > "$pkgdir/usr/bin/$pkgname" << EOF
+#!/bin/sh
+cd /usr/share/$pkgname
+exec python3 "$pkgname.py" "\$@"
+EOF
+
+  chmod +x "$pkgdir/usr/bin/$pkgname"
+}
+

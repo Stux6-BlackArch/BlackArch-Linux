@@ -1,0 +1,34 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=lulzbuster
+pkgver=2.0.1
+pkgrel=1
+groups=('blackarch' 'blackarch-webapp' 'blackarch-scanner' 'blackarch-recon')
+pkgdesc='A multithreaded, very fast and smart HTTP(S) directory and file bruteforcer written in C on top of libcurl.'
+url='http://www.nullsecurity.net/tools/scanner.html'
+license=('custom:unknown')
+arch=('x86_64' 'aarch64')
+depends=('curl')
+source=("https://github.com/nullsecuritynet/tools/raw/main/scanner/lulzbuster/release/$pkgname-$pkgver.tar.gz")
+sha512sums=('99af1ca694f1a6a1a8b6a9f9c3bd21889f7b63baaaeccf344e3f1963d6b4686b50c373425382b4ed9241a5f5dca5d2b5292ee3140a4d87f15cfbff4e9f8812b8')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+
+  sed -i 's|/usr/local|/usr|g' inc/opts.h
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  make clean
+  make lulzbuster
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  make DESTDIR="$pkgdir/usr" install
+}
+

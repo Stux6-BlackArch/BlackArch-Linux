@@ -1,0 +1,53 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=beef
+pkgver=v0.6.0.0.r395.g09b8aae
+pkgrel=1
+epoch=2
+groups=('blackarch' 'blackarch-exploitation')
+pkgdesc='The Browser Exploitation Framework that focuses on the web browser.'
+arch=('any')
+url='https://github.com/beefproject/beef'
+install="$pkgname.install"
+license=('GPL-2.0-or-later')
+makedepends=('git')
+depends=('ruby' 'ruby-bundler' 'sqlite' 'python' 'libxslt' 'nodejs'
+         'ruby-eventmachine')
+source=("git+https://github.com/beefproject/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+package() {
+  cd $pkgname
+
+  install -dm 755 "$pkgdir/usr/bin"
+  install -dm 755 "$pkgdir/usr/share/$pkgname"
+
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname" README.md VERSION \
+    INSTALL.txt
+  install -Dm 644 doc/COPYING "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  rm -rf doc README.md VERSION INSTALL.txt install
+
+  cp -a * "$pkgdir/usr/share/$pkgname/"
+
+  cat > "$pkgdir/usr/bin/$pkgname" << EOF
+#!/bin/sh
+cd /usr/share/$pkgname
+exec bundle exec ruby $pkgname "\$@"
+EOF
+
+  chmod +x "$pkgdir/usr/bin/$pkgname"
+}
+

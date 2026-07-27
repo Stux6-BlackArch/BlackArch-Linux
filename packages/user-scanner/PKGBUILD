@@ -1,0 +1,35 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=user-scanner
+pkgver=1.4.2
+pkgrel=1
+pkgdesc='OSINT tool that analyzes username and email presence across multiple platforms, intended for security research, investigations, legitimate analysis.'
+arch=('any')
+groups=('blackarch' 'blackarch-social' 'blackarch-recon' 'blackarch-scanner')
+url='https://github.com/kaifcodec/user-scanner'
+license=('MIT')
+depends=('python' 'python-httpx' 'python-socksio' 'python-colorama')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel' 'python-flit-core')
+source=("$url/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('9f6f77a20f437741e3833c04a61d5dc048d5855af73e47d0d9cc14e9f3ffad552b45414f96562fdf5fc70d16af08501d5eae3d801238479e68f625717af78ad9')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+
+  sed -i "s/flit_core >=3.2,<4/flit_core/g" pyproject.toml
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

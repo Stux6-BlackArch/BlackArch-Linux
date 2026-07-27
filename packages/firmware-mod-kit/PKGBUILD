@@ -1,0 +1,51 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=firmware-mod-kit
+pkgver=0.99.r119.gc72f45d
+pkgrel=1
+epoch=1
+groups=('blackarch' 'blackarch-firmware')
+pkgdesc='Modify firmware images without recompiling.'
+url='https://github.com/rampageX/firmware-mod-kit'
+arch=('x86_64' 'aarch64')
+license=('MIT')
+depends=('python-magic')
+makedepends=('gcc' 'git' 'make')
+source=("$pkgname::git+https://github.com/rampageX/$pkgname.git")
+sha512sums=('SKIP')
+
+pkgver() {
+  cd $pkgname
+
+  ( set -o pipefail
+    git describe --long --tags --abbrev=7 2>/dev/null |
+      sed 's/\([^-]*-g\)/r\1/;s/-/./g' ||
+    printf "%s.%s" "$(git rev-list --count HEAD)" \
+      "$(git rev-parse --short=7 HEAD)"
+  )
+}
+
+build() {
+  cd "$pkgname/src"
+
+  make
+}
+
+package() {
+  cd $pkgname
+
+  install -dm 755 "$pkgdir/usr/share/$pkgname"
+  install -dm 755 "$pkgdir/usr/share/doc/$pkgname"
+
+  install -m 755 *.sh "$pkgdir/usr/share/$pkgname/"
+  install -m 644 *.inc "$pkgdir/usr/share/$pkgname/"
+  install -m 644 firmware_mod_kit_version.txt "$pkgdir/usr/share/$pkgname/"
+
+  install -m 644 *.htm "$pkgdir/usr/share/doc/$pkgname/"
+  install -m 644 *.md "$pkgdir/usr/share/doc/$pkgname/"
+
+  cp -a --no-preserve=ownership ipk_template other-scripts src \
+    "$pkgdir/usr/share/$pkgname/"
+}
+

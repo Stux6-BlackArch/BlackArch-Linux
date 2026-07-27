@@ -1,0 +1,31 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-google-cloud-core
+_pkgname=google_cloud_core
+pkgver=2.6.0
+pkgrel=1
+pkgdesc='Google Cloud API client core library.'
+arch=('any')
+url='https://pypi.org/project/google-cloud-core/#files'
+license=('Apache-2.0')
+depends=('python' 'python-google-api-core' 'python-google-auth'
+         'python-importlib-metadata')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel')
+options=(!emptydirs)
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('16e64f062a1b3094615573fd223809667ce5d0704edc5670e9519f5e1da61552715f80a11afa1980e493f356a4a63fe0618df48be5f2b06348251a3648dc859b')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+

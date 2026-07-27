@@ -1,0 +1,48 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgbase=python-branca
+pkgname=('python2-branca' 'python-branca')
+_pkgname=branca
+pkgver=0.8.2
+pkgrel=1
+pkgdesc='Spinoff from folium, that would host the non-map-specific features.'
+arch=('any')
+url='https://pypi.org/project/branca/#files'
+license=('MIT')
+makedepends=('python2-setuptools' 'python-setuptools')
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('b410cb0754d77faebcbf38e9ae8766034718b1b0faabda35cda87df1057d16a3b2c6e1e0108012ca4d56115364e316c269653c33ca18f734eef0552ccb6797cf')
+
+prepare() {
+  cp -a "$_pkgname-$pkgver"{,-2}
+}
+
+build() {
+  cd "$_pkgname-$pkgver-2"
+
+  python2 setup.py build
+
+  cd "$srcdir/$_pkgname-$pkgver"
+
+  python setup.py build
+}
+
+package_python2-branca() {
+  depends=('python2-jinja' 'python2-six')
+
+  cd "$_pkgname-$pkgver-2"
+
+  python2 setup.py install --prefix=/usr --root="$pkgdir" --optimize=1 \
+    --skip-build
+}
+
+package_python-branca() {
+  depends=('python-jinja' 'python-six')
+
+  cd "$_pkgname-$pkgver"
+
+  python setup.py install --prefix=/usr --root="$pkgdir" --optimize=1 \
+    --skip-build
+}
+

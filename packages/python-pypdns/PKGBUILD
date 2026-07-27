@@ -1,0 +1,30 @@
+# This file is part of BlackArch Linux ( https://www.blackarch.org/ ).
+# See COPYING for license details.
+
+pkgname=python-pypdns
+_pkgname=${pkgname#python-}
+pkgver=2.3.2
+pkgrel=1
+pkgdesc='Python API for PDNS.'
+arch=('any')
+url='https://pypi.org/project/pypdns/#files'
+license=('GPL-3.0-or-later')
+depends=('python' 'python-requests-cache')
+makedepends=('python-build' 'python-installer' 'python-setuptools'
+             'python-wheel' 'python-poetry')
+options=(!emptydirs)
+source=("https://files.pythonhosted.org/packages/source/${_pkgname::1}/$_pkgname/$_pkgname-$pkgver.tar.gz")
+sha512sums=('c46eb12fbca16c74a7e3be596d807e503acb0aab21a0638ab301ba064b796501dfe0d836a0c39a5ad21f97b2f9c384f1ee453e83d0e7802df0e9106169187d0d')
+
+build() {
+  cd "$_pkgname-$pkgver"
+
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$_pkgname-$pkgver"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+
